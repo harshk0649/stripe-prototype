@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Stripe Connect Prototype</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #5469d4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+
+        input {
+            padding: 10px;
+            margin-right: 10px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Stripe Connect Marketplace Demo</h1>
+
+    <div class="card">
+        <h2>1. Onboard Provider</h2>
+        <p>Enter an email to create a provider account and get an onboarding link.</p>
+        <input type="email" id="providerEmail" placeholder="provider@example.com" value="provider@test.com">
+        <button onclick="onboardProvider()">Onboard Provider</button>
+        <p id="onboardResult"></p>
+    </div>
+
+    <div class="card">
+        <h2>2. Create Checkout Session</h2>
+        <p>Create a payment from a Client to the Provider.</p>
+        <label>Provider ID: <input type="number" id="providerId" placeholder="ID from step 1"></label> <br><br>
+        <label>Client ID: <input type="number" id="clientId" value="2" placeholder="Client ID"></label> <br><br>
+        <label>Amount (USD $): <input type="number" id="amount" value="50"></label>
+        <button onclick="createCheckout()">Pay Now</button>
+    </div>
+
+    <script>
+        async function onboardProvider() {
+            const email = document.getElementById('providerEmail').value;
+            try {
+                const res = await fetch('/api/providers/create-stripe-account/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    throw new Error("Server returned non-JSON response: " + text.substring(0, 100) + "...");
+                }
+
+                if (!res.ok) {
+                    throw new Error(data.error || JSON.stringify(data));
+                }
+
+                if (data.onboarding_url) {
+                    document.getElementById('onboardResult').innerHTML = `
+                        ✅ Account Created! <a href="${data.onboarding_url}" target="_blank">Click here to Onboard</a><br>
+                        <b>IMPORTANT:</b> Check your database/admin to find the <code>id</code> of this user for the next step.
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('onboardResult').innerText = '❌ Error: ' + err.message;
+                console.error(err);
+            }
+        }
+
+        async function createCheckout() {
+            const provider_id = document.getElementById('providerId').value;
+            const client_id = document.getElementById('clientId').value;
+            const amount = document.getElementById('amount').value;
+
+            try {
+                const res = await fetch('/api/payments/create-checkout-session/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ provider_id, client_id, amount })
+                });
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    throw new Error("Server returned non-JSON response: " + text.substring(0, 100) + "...");
+                }
+
+                if (!res.ok) {
+                    throw new Error(data.error || JSON.stringify(data));
+                }
+
+                if (data.checkout_url) {
+                    window.location.href = data.checkout_url;
+                }
+            } catch (err) {
+                alert('❌ Error: ' + err.message);
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+
+</html>
