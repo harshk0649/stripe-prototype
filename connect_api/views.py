@@ -38,9 +38,11 @@ class CreateProviderStripeAccountView(APIView):
                 )
                 user.stripe_account_id = account.id
                 user.save()
+            except stripe.error.StripeError as e:
+                return Response({'error': f"Stripe says: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
             except Exception as e:
                 traceback.print_exc()
-                return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                return Response({'error': "An internal error occurred while creating the account."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         try:
             account_link = stripe.AccountLink.create(
@@ -116,6 +118,67 @@ class CreateCheckoutSessionView(APIView):
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 @method_decorator(csrf_exempt, name='dispatch')
+class CreateSubscriptionView(APIView):
+    def post(self, request):
+        plan_type = request.data.get('plan')
+        client_id = request.data.get('client_id')
+        provider_id = request.data.get('provider_id')
+
+        # Define Plan Prices and Tokens
+        plans = {
+            'starter': {'price': 10, 'interval': 'week', 'tokens': 1000000},
+            'pro': {'price': 30, 'interval': 'month', 'tokens': 5000000},
+            'elite': {'price': 80, 'interval': 'month', 'tokens': 20000000},
+        }
+        
+        selected_plan = plans.get(plan_type)
+        if not selected_plan:
+            return Response({'error': 'Invalid plan type'}, status=status.HTTP_400_BAD_REQUEST)
+
+        provider = get_object_or_404(User, id=provider_id, role='provider')
+        if not provider.stripe_account_id:
+             return Response({'error': 'Provider has no Stripe account. Please onboard them first.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # Create a Session using Stripe Subscriptions
+            session = stripe.checkout.Session.create(
+                payment_method_types=['card'],
+                line_items=[{
+                    'price_data': {
+                        'currency': 'usd',
+                        'recurring': {'interval': selected_plan['interval']},
+                        'unit_amount': selected_plan['price'] * 100,
+                        'product_data': {
+                            'name': f"Sensei {plan_type.capitalize()} Plan",
+                            'description': f"Access to {selected_plan['tokens']:,} LLM Tokens/period",
+                        },
+                    },
+                    'quantity': 1,
+                }],
+                mode='subscription',
+                subscription_data={
+                    'application_fee_percent': settings.PLATFORM_COMMISSION_PERCENT,
+                    'transfer_data': {
+                        'destination': provider.stripe_account_id,
+                    },
+                },
+                success_url='http://localhost:8000/success/',
+                cancel_url='http://localhost:8000/cancel/',
+                metadata={
+                    'client_id': client_id,
+                    'plan': plan_type,
+                    'tokens': selected_plan['tokens']
+                }
+            )
+            return Response({'checkout_url': session.url})
+        except stripe.error.StripeError as e:
+            # Return specific Stripe error message
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            traceback.print_exc()
+            return Response({'error': "An internal error occurred while creating the session."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@method_decorator(csrf_exempt, name='dispatch')
 class StripeWebhookView(APIView):
     def post(self, request):
         payload = request.body
@@ -127,23 +190,21 @@ class StripeWebhookView(APIView):
                 payload, sig_header, settings.STRIPE_WEBHOOK_SECRET
             )
         except ValueError as e:
-            return HttpResponse(status=400)
+            return HttpResponse(status=status.HTTP_400_BAD_REQUEST)
         except stripe.error.SignatureVerificationError as e:
-            return HttpResponse(status=400)
+            return HttpResponse(status=status.HTTP_400_BAD_REQUEST)
 
         if event['type'] == 'checkout.session.completed':
             session = event['data']['object']
             self.handle_checkout_session(session)
-        elif event['type'] == 'payment_intent.succeeded':
-            # Intent handling if needed, but session completed is usually enough for checkout
-            pass
-
-        return HttpResponse(status=200)
+        
+        return HttpResponse(status=status.HTTP_200_OK)
 
     def handle_checkout_session(self, session):
         stripe_session_id = session.get('id')
         payment_intent_id = session.get('payment_intent')
         
+        # 1. Handle One-time payment (previous prototype)
         try:
             payment = Payment.objects.get(stripe_session_id=stripe_session_id)
             payment.status = 'paid'
@@ -151,6 +212,35 @@ class StripeWebhookView(APIView):
             payment.save()
         except Payment.DoesNotExist:
             pass
+
+        # 2. Handle Subscription (New Token Marketplace)
+        metadata = session.get('metadata', {})
+        client_id = metadata.get('client_id')
+        plan = metadata.get('plan')
+        tokens = metadata.get('tokens')
+
+        if client_id and plan:
+            try:
+                user = User.objects.get(id=client_id)
+                user.token_balance += int(tokens)
+                user.subscription_active = True
+                user.current_plan = plan
+                user.save()
+            except User.DoesNotExist:
+                pass
+
+class TokenMarketplaceView(TemplateView):
+    template_name = 'connect_api/tokens.html'
+
+class UserStatusView(APIView):
+    def get(self, request, user_id):
+        user = get_object_or_404(User, id=user_id)
+        return Response({
+            'email': user.email,
+            'token_balance': user.token_balance,
+            'subscription_active': user.subscription_active,
+            'current_plan': user.current_plan
+        })
 
 class IndexView(TemplateView):
     template_name = 'connect_api/index.html'

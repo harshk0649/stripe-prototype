@@ -3,94 +3,165 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Stripe Connect Prototype</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensei | Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
         body {
-            font-family: sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
+            background: #020617;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
         }
 
-        .card {
-            border: 1px solid #ccc;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
+        .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        button {
-            padding: 10px 20px;
-            cursor: pointer;
-            background: #5469d4;
-            color: white;
-            border: none;
-            border-radius: 4px;
+        .gradient-text {
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-glow {
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.1);
         }
 
         input {
-            padding: 10px;
-            margin-right: 10px;
+            background: rgba(2, 6, 23, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            transition: all 0.2s;
         }
 
-        code {
-            background: #f4f4f4;
-            padding: 2px 5px;
-            border-radius: 3px;
+        input:focus {
+            border-color: #38bdf8 !important;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
         }
     </style>
 </head>
 
-<body>
-    <h1>Stripe Connect Marketplace Demo</h1>
+<body class="min-h-screen">
 
-    <div class="card">
-        <h2>1. Onboard Provider</h2>
-        <p>Enter an email to create a provider account and get an onboarding link.</p>
-        <input type="email" id="providerEmail" placeholder="provider@example.com" value="provider@test.com">
-        <button onclick="onboardProvider()">Onboard Provider</button>
-        <p id="onboardResult"></p>
-    </div>
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-md py-4 px-6 border-b border-white/5">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-black gradient-text tracking-tighter">SENSEI</div>
+            <div class="flex items-center space-x-6 text-sm font-medium">
+                <a href="/" class="text-white">Management</a>
+                <a href="/tokens/" class="text-slate-400 hover:text-white transition">Pricing Page</a>
+                <a href="/admin/" class="text-slate-400 hover:text-white transition">Database Admin</a>
+            </div>
+        </div>
+    </nav>
 
-    <div class="card">
-        <h2>2. Create Checkout Session</h2>
-        <p>Create a payment from a Client to the Provider.</p>
-        <label>Provider ID: <input type="number" id="providerId" placeholder="ID from step 1"></label> <br><br>
-        <label>Client ID: <input type="number" id="clientId" value="2" placeholder="Client ID"></label> <br><br>
-        <label>Amount (USD $): <input type="number" id="amount" value="50"></label>
-        <button onclick="createCheckout()">Pay Now</button>
+    <div class="max-w-5xl mx-auto px-4 py-16">
+
+        <div class="mb-12">
+            <h1 class="text-4xl font-extrabold mb-2">Prototype <span class="gradient-text">Management</span></h1>
+            <p class="text-slate-400">Configure your providers and test manual payments before deploying.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+
+            <!-- Section 1: Provider Onboarding -->
+            <div class="glass p-8 rounded-3xl card-glow">
+                <div class="w-12 h-12 bg-sky-500/10 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold mb-2">Initialize Provider</h2>
+                <p class="text-sm text-slate-500 mb-6 font-medium leading-relaxed">Create a Stripe Express account for a
+                    teacher. They must complete onboarding to receive a 60% cut of payments.</p>
+
+                <div class="space-y-4">
+                    <input type="email" id="providerEmail" placeholder="provider@example.com"
+                        class="w-full px-4 py-3 rounded-xl">
+                    <button onclick="onboardProvider()"
+                        class="w-full py-3 rounded-xl btn-primary font-bold uppercase tracking-wide text-sm">Create
+                        Stripe Account</button>
+                </div>
+                <div id="onboardResult" class="mt-4 text-xs font-medium"></div>
+            </div>
+
+            <!-- Section 2: Manual Payment Test -->
+            <div class="glass p-8 rounded-3xl card-glow border-white/10">
+                <div class="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold mb-2">Simulate Transaction</h2>
+                <p class="text-sm text-slate-500 mb-6 font-medium leading-relaxed">Direct payment from Client to
+                    Provider. Useful for one-time course sales or hourly consulting.</p>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-bold uppercase mb-1 block px-1">Provider
+                                ID</label>
+                            <input type="number" id="providerId" placeholder="ID (e.g. 3)"
+                                class="w-full px-4 py-2.5 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-bold uppercase mb-1 block px-1">Client
+                                ID</label>
+                            <input type="number" id="clientId" placeholder="ID (e.g. 1)"
+                                class="w-full px-4 py-2.5 rounded-xl">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500 font-bold uppercase mb-1 block px-1">Price (USD
+                            $)</label>
+                        <input type="number" id="amount" value="50" class="w-full px-4 py-2.5 rounded-xl">
+                    </div>
+                    <button onclick="createCheckout()"
+                        class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold uppercase tracking-wide text-sm border border-white/5 transition">Generate
+                        Checkout</button>
+                </div>
+            </div>
+
+        </div>
+
     </div>
 
     <script>
         async function onboardProvider() {
             const email = document.getElementById('providerEmail').value;
-            try {
-                const res = await fetch('/api/providers/create-stripe-account/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email })
-                });
-                const text = await res.text();
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (e) {
-                    throw new Error("Server returned non-JSON response: " + text.substring(0, 100) + "...");
-                }
-
-                if (!res.ok) {
-                    throw new Error(data.error || JSON.stringify(data));
-                }
-
-                if (data.onboarding_url) {
-                    document.getElementById('onboardResult').innerHTML = `
-                        ✅ Account Created! <a href="${data.onboarding_url}" target="_blank">Click here to Onboard</a><br>
-                        <b>IMPORTANT:</b> Check your database/admin to find the <code>id</code> of this user for the next step.
-                    `;
-                }
-            } catch (err) {
-                document.getElementById('onboardResult').innerText = '❌ Error: ' + err.message;
-                console.error(err);
+            const res = await fetch('/api/providers/create-stripe-account/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+            if (data.onboarding_url) {
+                document.getElementById('onboardResult').innerHTML = `
+                    <div class="bg-emerald-500/10 text-emerald-400 p-4 rounded-xl border border-emerald-500/20">
+                        ✅ Account created! <a href="${data.onboarding_url}" class="underline font-bold">Complete Setup</a>
+                    </div>
+                `;
+            } else {
+                document.getElementById('onboardResult').innerText = '❌ ' + (data.error || 'Unknown error');
             }
         }
 
@@ -99,30 +170,16 @@
             const client_id = document.getElementById('clientId').value;
             const amount = document.getElementById('amount').value;
 
-            try {
-                const res = await fetch('/api/payments/create-checkout-session/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ provider_id, client_id, amount })
-                });
-                const text = await res.text();
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (e) {
-                    throw new Error("Server returned non-JSON response: " + text.substring(0, 100) + "...");
-                }
-
-                if (!res.ok) {
-                    throw new Error(data.error || JSON.stringify(data));
-                }
-
-                if (data.checkout_url) {
-                    window.location.href = data.checkout_url;
-                }
-            } catch (err) {
-                alert('❌ Error: ' + err.message);
-                console.error(err);
+            const res = await fetch('/api/payments/create-checkout-session/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ provider_id, client_id, amount })
+            });
+            const data = await res.json();
+            if (data.checkout_url) {
+                window.location.href = data.checkout_url;
+            } else {
+                alert('Error: ' + JSON.stringify(data));
             }
         }
     </script>

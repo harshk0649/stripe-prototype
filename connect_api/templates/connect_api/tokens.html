@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensei | LLM Token Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .premium-border {
+            position: relative;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .premium-border::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: -1;
+            margin: -1px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+        }
+
+        .glow {
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.15);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#020617]">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 nav-glass py-4 px-6 mb-12">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-black gradient-text tracking-tighter">SENSEI</div>
+            <div class="flex items-center space-x-8 text-sm font-medium text-slate-400">
+                <a href="/" class="hover:text-white transition">Prototype Dashboard</a>
+                <a href="/tokens/" class="text-white">Pricing</a>
+                <div class="px-4 py-2 glass rounded-full text-sky-400 border-sky-400/20">
+                    <span id="userTokens">0</span> Tokens
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4">
+        <!-- Hero Section -->
+        <div class="text-center mb-20 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+            <h1 class="text-6xl font-black mb-6 tracking-tight">
+                Fuel your <span class="gradient-text">AI Innovation</span>
+            </h1>
+            <p class="text-slate-400 text-xl max-w-2xl mx-auto leading-relaxed">
+                Scale your applications with high-performance LLM tokens.
+                Weekly and monthly plans tailored for developers.
+            </p>
+        </div>
+
+        <!-- Pricing Grid -->
+        <div class="grid lg:grid-cols-3 gap-8 items-center">
+
+            <!-- Starter Plan -->
+            <div
+                class="glass p-10 rounded-[2.5rem] flex flex-col border-white/5 hover:border-white/10 transition-all duration-300 group">
+                <div class="mb-8">
+                    <h3 class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-2">WEEKLY PASS</h3>
+                    <div class="text-4xl font-bold">Starter</div>
+                </div>
+
+                <div class="text-5xl font-black mb-10">$10 <span
+                        class="text-lg font-normal text-slate-500 tracking-normal">/ week</span></div>
+
+                <div class="space-y-5 mb-12 flex-grow">
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span class="text-slate-300"><strong class="text-white">1,000,000</strong> Tokens
+                            included</span>
+                    </div>
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span class="text-slate-300 text-sm">Standard Rate Limits</span>
+                    </div>
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span class="text-slate-300 text-sm">Community Support</span>
+                    </div>
+                </div>
+
+                <button onclick="subscribe('starter')"
+                    class="w-full py-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all border border-white/5">
+                    Start Weekly Trial
+                </button>
+            </div>
+
+            <!-- Pro Plan (Popular) -->
+            <div class="premium-border p-12 rounded-[3rem] flex flex-col glow scale-105 relative z-10 shadow-2xl">
+                <div
+                    class="absolute -top-5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-sky-400 to-indigo-500 text-white text-[10px] px-5 py-1.5 rounded-full uppercase font-black tracking-widest shadow-lg shadow-sky-500/20">
+                    MOST POPULAR
+                </div>
+
+                <div class="mb-8 text-center sm:text-left">
+                    <h3 class="text-sky-400 font-bold uppercase tracking-widest text-xs mb-2">MONTHLY PRO</h3>
+                    <div class="text-5xl font-black">Professional</div>
+                </div>
+
+                <div class="text-6xl font-black mb-12 text-center sm:text-left">$30 <span
+                        class="text-xl font-normal text-slate-500 tracking-normal">/ month</span></div>
+
+                <div class="space-y-6 mb-14 flex-grow">
+                    <div class="flex items-start">
+                        <div class="bg-sky-500/10 p-1.5 rounded-lg mr-4">
+                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-slate-100 font-medium"><strong class="text-sky-400">5,000,000</strong> Tokens
+                            / month</span>
+                    </div>
+                    <div class="flex items-start opacity-80">
+                        <div class="bg-sky-500/10 p-1.5 rounded-lg mr-4">
+                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-slate-200">Priority Rate Limits</span>
+                    </div>
+                    <div class="flex items-start opacity-80">
+                        <div class="bg-sky-500/10 p-1.5 rounded-lg mr-4">
+                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-slate-200">Advanced Analytics Dashboard</span>
+                    </div>
+                    <div class="flex items-start opacity-80">
+                        <div class="bg-sky-500/10 p-1.5 rounded-lg mr-4">
+                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-slate-200">24/7 Priority Email Support</span>
+                    </div>
+                </div>
+
+                <button onclick="subscribe('pro')"
+                    class="w-full py-5 rounded-[1.5rem] btn-gradient text-white text-lg font-black uppercase tracking-wider transition-all">
+                    Upgrade to Pro
+                </button>
+            </div>
+
+            <!-- Elite Plan -->
+            <div
+                class="glass p-10 rounded-[2.5rem] flex flex-col border-white/5 hover:border-white/10 transition-all duration-300">
+                <div class="mb-8">
+                    <h3 class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-2">SCALE PLAN</h3>
+                    <div class="text-4xl font-bold">Elite</div>
+                </div>
+
+                <div class="text-5xl font-black mb-10">$80 <span
+                        class="text-lg font-normal text-slate-500 tracking-normal">/ month</span></div>
+
+                <div class="space-y-5 mb-12 flex-grow">
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span class="text-slate-300"><strong class="text-white">20,000,000</strong> Tokens
+                            included</span>
+                    </div>
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span class="text-slate-300 text-sm">Unlimited Seats</span>
+                    </div>
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span class="text-slate-300 text-sm">Dedicated Manager</span>
+                    </div>
+                </div>
+
+                <button onclick="subscribe('elite')"
+                    class="w-full py-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all border border-white/5">
+                    Talk to Sales
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Dev Settings -->
+        <div class="mt-20 p-6 glass rounded-2xl border-white/5 max-w-sm mx-auto">
+            <h4 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4 text-center">Developer Test
+                Config</h4>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] text-slate-500 font-bold uppercase mb-1 block">Client ID</label>
+                    <input type="number" id="testClientId" value="1"
+                        class="w-full bg-slate-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm focus:border-sky-500 outline-none transition">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-500 font-bold uppercase mb-1 block">Provider ID</label>
+                    <input type="number" id="testProviderId" value="2"
+                        class="w-full bg-slate-900 border border-white/10 rounded-lg px-3 py-1.5 text-sm focus:border-sky-500 outline-none transition">
+                </div>
+            </div>
+            <p class="mt-4 text-[10px] text-slate-600 text-center leading-tight">Ensure Provider ID has completed
+                onboarding in the <a href="/" class="text-sky-500 underline">Management Tab</a>.</p>
+        </div>
+
+        <!-- Footer / Credits -->
+        <div class="mt-20 text-center text-slate-600 text-xs uppercase tracking-[0.2em] font-bold pb-12">
+            SECURE PAYMENTS POWERED BY STRIPE CONNECT & SENSEI
+        </div>
+    </div>
+
+    <script>
+        async function fetchUserData() {
+            const clientId = document.getElementById('testClientId').value;
+            try {
+                const res = await fetch(`/api/user/status/${clientId}/`);
+                const data = await res.json();
+                if (data.token_balance !== undefined) {
+                    document.getElementById('userTokens').innerText = data.token_balance.toLocaleString();
+                }
+            } catch (e) { }
+        }
+
+        async function subscribe(plan) {
+            const clientId = document.getElementById('testClientId').value;
+            const providerId = document.getElementById('testProviderId').value;
+
+            console.log(`Attempting subscription: Plan=${plan}, Client=${clientId}, Provider=${providerId}`);
+
+            const res = await fetch('/api/payments/create-subscription/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    plan: plan,
+                    client_id: clientId,
+                    provider_id: providerId
+                })
+            });
+            const data = await res.json();
+            if (data.checkout_url) {
+                window.location.href = data.checkout_url;
+            } else {
+                console.error('Subscription Error Data:', data);
+                alert('Checkout Error: ' + (data.error || 'Check if Provider ID has a Stripe account'));
+            }
+        }
+
+        // Update tokens when ID changes
+        document.getElementById('testClientId').addEventListener('input', fetchUserData);
+        fetchUserData();
+    </script>
+</body>
+
+</html>

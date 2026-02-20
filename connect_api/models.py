@@ -9,6 +9,11 @@ class User(models.Model):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES)
     stripe_customer_id = models.CharField(max_length=255, null=True, blank=True)
     stripe_account_id = models.CharField(max_length=255, null=True, blank=True)
+    
+    # --- New Fields for Token Marketplace ---
+    token_balance = models.BigIntegerField(default=0)
+    subscription_active = models.BooleanField(default=False)
+    current_plan = models.CharField(max_length=50, null=True, blank=True)
 
     def __str__(self):
         return f"{self.email} ({self.role})"
